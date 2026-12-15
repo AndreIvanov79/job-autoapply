@@ -1,0 +1,24 @@
+# personal data and secrets — never commit
+.env
+config.yaml
+profile.yaml
+data/
+*.session
+*.session-journal
+
+# private plugins (anything Plus-/paywall-related, personal tweaks)
+private/
+plugins/*
+!plugins/README.md
+
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.mcp.json
+.claude/

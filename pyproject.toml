@@ -1,0 +1,43 @@
+[project]
+name = "job-autoapply"
+version = "1.0.0"
+description = "A job application assistant driven from Telegram: finds vacancies, tailors resumes, fills forms with an AI browser agent and sends nothing without your approval."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "telethon>=1.36",
+    "litellm>=1.50",
+    "playwright>=1.45",
+    "pypdf>=4.0",
+    "jinja2>=3.1",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+    "qrcode>=7.4",
+    "mcp>=2.0,<3",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+autoapply = "autoapply.__main__:main"
+
+[tool.setuptools]
+packages = ["autoapply", "autoapply.sources"]
+
+[tool.setuptools.package-data]
+autoapply = ["templates/*.html", "locales/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 150
+target-version = "py310"
+extend-exclude = ["private", "plugins", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E731", "E741"]

@@ -1,0 +1,96 @@
+# Copy to config.yaml and adjust. Secrets (keys, tokens) go to .env, which wins over this file.
+
+ui:
+  lang: en                 # language of the bot's Telegram messages: en | ru (UI_LANG in .env, /lang in the chat)
+
+# Where vacancies come from (SOURCES in .env wins; see .env.example for all kinds). Empty — the hirify bot chat.
+sources: []
+#  - hirify:@hirifyme_bot
+#  - telegram:@remote_jobs_channel
+#  - greenhouse:gitlab,stripe
+#  - kind: rss
+#    target: https://weworkremotely.com/categories/remote-programming-jobs.rss
+#    include: [python, java]      # per-source filter
+source_filter:              # for API / RSS / channel sources
+  include: []               # the title or text must contain one of these words (empty — anything)
+  exclude: []               # …and none of these words in the title
+  max_age_days: 14          # ignore older postings
+  max_new_per_poll: 20      # at most this many new vacancies per source per poll
+  poll_interval_min: 30     # how often API / RSS sources are polled (Telegram channels: every 10 min)
+
+telegram:
+  source_chat: hirifyme_bot      # the hirify bot chat (used when no sources are set)
+  phone: ""                      # your account's number (+373...), may stay empty — asked at the first start
+  vacancy_marker: "По фильтру"   # text by which a hirify message is a vacancy (the hirify bot writes in Russian)
+  reveal_contacts: true          # press "Show contacts" under a hirify vacancy and take the recruiter's contact
+  mark_applied: false            # after sending, press "Save application" (marks the application in hirify)
+
+llm:
+  # The address, key and models are usually set in .env (LLM_API_BASE, LLM_API_KEY, LLM_*_MODEL) and win here.
+  api_base: https://dashscope-intl.aliyuncs.com/compatible-mode/v1   # Qwen (Alibaba Cloud Model Studio, Singapore)
+  fast_model: qwen3.8-flash     # scoring vacancies, original search, resume summaries
+  smart_model: qwen3.7-plus     # resume tailoring, letters
+  agent_model: qwen3.7-plus     # drives the browser — needs a model that understands images
+  fallback_model: ""            # used when a model hits a usage limit (LLM_FALLBACK_MODEL in .env)
+  # Subscription models: claude-code/sonnet, codex/, gemini-cli/..., qwen-code/... (see .env.example)
+  vision: true          # send page screenshots to the agent (it navigates better, but costs more)
+  thinking: false       # Qwen thinking mode: more accurate, slower and more expensive
+  extra_body: {}        # extra request parameters, if needed
+
+resumes:
+  # the resume path is CV_PATH in .env (a file or a folder; subfolders are walked)
+  tailor: auto          # auto — tailor when it clearly helps; always; never
+  file_name: ""         # the resume file name when sending; default First_Last_CV.pdf from profile.yaml
+
+matching:
+  apply_threshold: 70   # from this score the bot prepares an application itself
+  notify_threshold: 50  # from this one — sends you the vacancy with "Apply anyway"; lower — skipped silently
+  daily_limit: 25       # at most this many applications per day
+  rescore_with_page: true   # re-score by the full vacancy page
+  notify_queued: true       # report every vacancy put into the queue
+  # Never offered — such vacancies are skipped silently:
+  exclude_stacks: []                    # main/required stack, e.g. [php, go]
+  js_only_requires: []                  # JS/TS-only roles (Node.js, React, Angular, Vue…) only together with, e.g. [java, python]
+  js_only_applies_to_qa: false          # true — also exclude QA roles whose tests are JS/TS-only (Playwright, Cypress)
+  exclude_industries: []                # e.g. [gaming, crypto]: game dev, iGaming, casino, betting; crypto, Web3, DeFi, NFT
+
+apply:
+  max_pending_approvals: 3   # how many filled applications may wait for your "Send" at once
+  telegram_contacts: true    # apply in Telegram when a vacancy has the recruiter's Telegram contact
+  prefer: telegram           # when there is both a Telegram contact and a site link: telegram | site
+  linkedin: skip             # allow | skip — LinkedIn's user agreement forbids automation, see README
+  skip_domains: []           # sites the bot does not visit but sends you the link (also the "🚫 Never visit …"
+                             # button or /skipsite hh.ru; those are stored in data/skip_domains.txt)
+  vacancy_timeout_min: 8     # at most this many minutes per vacancy (not counting waiting for you); then skipped
+  keep_human_tabs: 3         # how many "needs help" tabs stay open while the bot works on
+  hold_min: 15               # how long the bot pauses after "🙋 I'll help now"
+  # sites where "Apply" may send the application at once — there the bot always asks before clicking
+  one_click_domains: [hh.ru, hh.kz, hh.uz, rabota.by, hirify.me, career.habr.com, superjob.ru, getmatch.ru]
+  ask_user_timeout_min: 60   # how long to wait for an answer to a form question
+
+finder:
+  # Search the web for the original posting when the source gave no contact or link (official APIs only:
+  # BRAVE_API_KEY / TAVILY_API_KEY in .env, plus public Greenhouse/Lever/Ashby boards when the company is known).
+  #   missing — only then; always — always look for the original first; never
+  # Contacts that a source keeps behind its paid subscription (hirify Plus) are respected: no search around them.
+  mode: missing
+  provider: auto          # auto | brave | tavily | <a provider from a plugin>
+  min_confidence: 0.65    # how sure the AI must be that it is the same vacancy
+  extra_exclude_domains: []   # aggregator sites that are never the original
+  ats_lookup: true        # check the company's public Greenhouse / Lever / Ashby job boards
+  # A background step: a model with web search (SEARCH_LLM_MODEL, SEARCH_LLM_API_KEY, SEARCH_LLM_API_BASE in .env).
+  search_timeout_s: 150
+
+browser:
+  headless: false        # on a laptop — false (the window is visible). On a server see scripts/server-display.sh
+  channel: ""            # "" — bundled Chromium; "chrome" — installed Google Chrome
+  max_steps: 45          # at most this many agent steps per vacancy
+  slow_mo_ms: 120
+  # sites that answer "429 Too Many Requests": at most one navigation per N seconds; after a 429 the bot pauses
+  # (1, 2, 4… min) and continues the vacancy from the same place
+  host_min_interval: {hirify.me: 20}
+
+agent:
+  # bot — the bot does everything; external — the bot only collects vacancies, Claude/Codex works via MCP.
+  # AGENT_MODE in .env wins.
+  mode: bot

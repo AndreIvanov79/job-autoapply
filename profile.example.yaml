@@ -1,0 +1,27 @@
+# Copy to profile.yaml. Data for application forms and your preferences — never commit profile.yaml.
+# The bot does NOT invent facts: anything missing here and in the resume is asked in Telegram
+# (answers are remembered in data/answers.yaml and reused).
+
+full_name: "Jane Doe"
+full_name_latin: "Jane Doe"
+email: "you@example.com"
+phone: "+1 ..."
+telegram: "@your_username"
+location: "Berlin, Germany"
+citizenship: ""
+work_authorization: ""        # e.g. "EU work permit: yes"
+relocation: ""                # e.g. "open to relocation within the EU"
+work_format: "remote"         # remote / hybrid / office
+salary_expectation: ""        # e.g. "from 70k EUR gross per year"
+notice_period: ""             # e.g. "2 weeks"
+english_level: ""             # e.g. "C1"
+languages: ""                 # e.g. "German — native, English — C1"
+linkedin_url: ""
+github_url: ""
+portfolio_url: ""
+date_of_birth: ""             # only if you are fine with sharing it
+
+# What you are looking for and what to avoid — used when scoring vacancies
+preferences: |
+  Looking for: ...
+  Not interested: ...

@@ -1,0 +1,20 @@
+# Start at login (a systemd user service).
+# First run ./run.sh by hand once (the Telegram login), then:
+#   mkdir -p ~/.config/systemd/user
+#   cp scripts/autoapply.service ~/.config/systemd/user/
+#   adjust WorkingDirectory/ExecStart below to your path
+#   systemctl --user daemon-reload && systemctl --user enable --now autoapply
+#   journalctl --user -u autoapply -f      — logs
+[Unit]
+Description=job-autoapply bot (vacancies → Telegram approvals)
+After=graphical-session.target network-online.target
+
+[Service]
+WorkingDirectory=%h/projects/job-autoapply
+ExecStart=%h/projects/job-autoapply/run.sh
+Restart=on-failure
+RestartSec=30
+Environment=DISPLAY=:0
+
+[Install]
+WantedBy=default.target

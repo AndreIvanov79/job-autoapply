@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>{{ r.name }} — CV</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm 14mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", "Noto Sans", "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+         font-size: 10pt; line-height: 1.38; color: #1d2329; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2px; letter-spacing: -0.2px; }
+  .headline { font-size: 11.5pt; color: #3d5a73; margin-bottom: 6px; }
+  .contacts { font-size: 9pt; color: #4a5560; margin-bottom: 10px; }
+  .contacts span + span::before { content: "  ·  "; color: #9aa4ad; }
+  h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: 0.8px; color: #3d5a73;
+       border-bottom: 1px solid #c9d3dc; padding-bottom: 2px; margin: 12px 0 6px; }
+  .summary { margin: 0; }
+  .skills { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; }
+  .skills .g { font-weight: 600; }
+  .item { margin-bottom: 8px; page-break-inside: avoid; }
+  .row { display: flex; justify-content: space-between; gap: 10px; }
+  .title { font-weight: 600; }
+  .org { color: #3d5a73; }
+  .period { color: #5d6873; white-space: nowrap; font-size: 9pt; }
+  ul { margin: 3px 0 0 0; padding-left: 15px; }
+  li { margin: 1px 0; }
+  .muted { color: #5d6873; }
+</style>
+</head>
+<body>
+  <h1>{{ r.name }}</h1>
+  {% if r.headline %}<div class="headline">{{ r.headline }}</div>{% endif %}
+  {% if r.contacts %}<div class="contacts">{% for c in r.contacts if c %}<span>{{ c }}</span>{% endfor %}</div>{% endif %}
+
+  {% if r.summary %}<h2>{{ L.summary }}</h2><p class="summary">{{ r.summary }}</p>{% endif %}
+
+  {% if r.skills %}
+  <h2>{{ L.skills }}</h2>
+  <div class="skills">
+    {% for s in r.skills if s["items"] %}<div class="g">{{ s.group }}</div><div>{{ s["items"] }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if r.experience %}
+  <h2>{{ L.experience }}</h2>
+  {% for e in r.experience %}
+  <div class="item">
+    <div class="row">
+      <div><span class="title">{{ e.title }}</span>{% if e.company %} — <span class="org">{{ e.company }}</span>{% endif %}{% if e.location %} <span class="muted">({{ e.location }})</span>{% endif %}</div>
+      <div class="period">{{ e.period }}</div>
+    </div>
+    {% if e.bullets %}<ul>{% for b in e.bullets if b %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if r.projects %}
+  <h2>{{ L.projects }}</h2>
+  {% for p in r.projects if p.name %}
+  <div class="item">
+    <div class="row"><div class="title">{{ p.name }}</div><div class="period">{{ p.period }}</div></div>
+    {% if p.description %}<div>{{ p.description }}</div>{% endif %}
+    {% if p.bullets %}<ul>{% for b in p.bullets if b %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if r.education %}
+  <h2>{{ L.education }}</h2>
+  {% for e in r.education %}
+  <div class="item">
+    <div class="row"><div><span class="title">{{ e.degree }}</span>{% if e.school %} — <span class="org">{{ e.school }}</span>{% endif %}</div><div class="period">{{ e.period }}</div></div>
+    {% if e.details %}<div class="muted">{{ e.details }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if r.certifications %}{% set certs = r.certifications | select | list %}{% if certs %}
+  <h2>{{ L.certifications }}</h2><ul>{% for c in certs %}<li>{{ c }}</li>{% endfor %}</ul>
+  {% endif %}{% endif %}
+
+  {% if r.languages %}<h2>{{ L.languages }}</h2><div>{{ r.languages }}</div>{% endif %}
+
+  {% for s in r.extra_sections or [] if s.heading %}
+  <h2>{{ s.heading }}</h2><ul>{% for i in s["items"] or [] if i %}<li>{{ i }}</li>{% endfor %}</ul>
+  {% endfor %}
+</body>
+</html>
